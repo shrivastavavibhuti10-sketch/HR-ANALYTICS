@@ -1,0 +1,105 @@
+from google.colab import files
+uploaded = files.upload()
+
+import pandas as pd
+df = pd.read_csv("HR_Analytics.csv")
+df.head()import pandas as pd
+
+df.isnull().sum()
+df = df.dropna()
+
+df['Attrition'].value_counts()
+
+df.groupby('Department')['Attrition'].value_counts()
+
+df.groupby('Attrition')['MonthlyIncome'].mean()
+
+df.groupby('Department')['Attrition'].value_counts()
+
+df.groupby('JobRole')['Attrition'].value_counts()
+
+df.groupby('JobSatisfaction')['Attrition'].value_counts()
+
+df.groupby('Attrition')['Age'].mean()
+
+df.groupby('Attrition')['YearsAtCompany'].mean()
+
+import matplotlib.pyplot as plt
+
+df.groupby('Attrition')['MonthlyIncome'].mean().plot(kind='bar')
+plt.title("Salary vs Attrition")
+plt.show()
+
+import sqlite3
+conn = sqlite3.connect("hr.db")
+
+df.to_sql("hr", conn, if_exists="replace", index=False)
+
+query = "SELECT COUNT(*) FROM hr"
+pd.read_sql(query, conn)
+
+query = """
+SELECT
+    Attrition,
+    COUNT() * 100.0 / (SELECT COUNT() FROM hr) AS percentage
+FROM hr
+GROUP BY Attrition
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT Department, COUNT(*)
+FROM hr
+WHERE Attrition = 'Yes'
+GROUP BY Department
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT JobRole, AVG(MonthlyIncome)
+FROM hr
+GROUP BY JobRole
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT
+  Department,
+  SUM(CASE WHEN Attrition='Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS attrition_rate
+FROM hr
+GROUP BY Department
+ORDER BY attrition_rate DESC
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT
+  Attrition,
+  AVG(MonthlyIncome) AS avg_salary,
+  COUNT(*) AS employees
+FROM hr
+GROUP BY Attrition
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT JobRole, AVG(MonthlyIncome) AS avg_salary
+FROM hr
+GROUP BY JobRole
+ORDER BY avg_salary DESC
+LIMIT 5
+"""
+pd.read_sql(query, conn)
+
+query = """
+SELECT JobRole, AVG(MonthlyIncome) AS avg_salary
+FROM hr
+GROUP BY JobRole
+ORDER BY avg_salary DESC
+"""
+pd.read_sql(query, conn)
+
+df.to_csv("clean_hr.colab.csv", index=False)
+
+from google.colab import files
+files.download("clean_hr.colab.csv")
